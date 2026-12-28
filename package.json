@@ -1,0 +1,15 @@
+{
+  "name": "the-city-that-forgot-your-name",
+  "private": true,
+  "version": "1.0.0",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.1"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; font-src 'self'" />
+  <title>The City That Forgot Your Name</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="shell">
+    <section class="game-frame">
+      <canvas id="game" aria-label="The City That Forgot Your Name"></canvas>
+      <div class="hud">
+        <div class="brand"><span class="eyebrow">ASTRA WORLDS // MEMORY DISTRICT</span><h1>The City That Forgot Your Name</h1></div>
+        <div class="status"><span id="daily">DAILY MEMORY</span><span id="loop">LOOP 01</span><span id="clock">60.0</span></div>
+      </div>
+      <div class="facts-panel">
+        <div class="panel-title">THE CITY BELIEVES</div>
+        <div id="facts"></div>
+        <div class="hint">Teach it a lie. Then use the lie.</div>
+      </div>
+      <div id="message" class="message" role="status" aria-live="polite">Move with WASD / arrows. Reach the tower before the city remembers you.</div>
+      <div class="tools" aria-label="Game options"><button id="audioToggle" type="button">AUDIO ON</button><button id="motionToggle" type="button">REDUCE MOTION</button><button id="contrastToggle" type="button">HIGH CONTRAST</button></div>
+      <div id="touchControls" class="touch-controls" aria-label="Touch controls"><button data-key="ArrowUp" aria-label="Move up">▲</button><div><button data-key="ArrowLeft" aria-label="Move left">◀</button><button data-key="ArrowDown" aria-label="Move down">▼</button><button data-key="ArrowRight" aria-label="Move right">▶</button></div></div>
+      <div id="start" class="overlay">
+        <div class="card">
+          <div class="sigil">◈</div>
+          <p class="eyebrow">A PLAYABLE MEMORY</p>
+          <h2>What if a city could learn who you are?</h2>
+          <p>Every witness turns your behavior into a law of the world. Teach the city false memories, then cross the district and enter the tower.</p>
+          <button id="startBtn">ENTER THE DISTRICT</button>
+          <small>WASD / arrows to move · Find a cyan WITNESS · R to restart</small>
+          <section class="leaderboard" aria-label="Local leaderboard"><div class="panel-title">LOCAL LEADERBOARD</div><div id="startScores"></div></section>
+        </div>
+      </div>
+      <div id="end" class="overlay hidden"><div class="card"><div id="endSigil" class="sigil">✦</div><p id="endEyebrow" class="eyebrow">MEMORY BREACHED</p><h2 id="endTitle">You are nobody now.</h2><p id="endCopy"></p><div id="scoreLine" class="score-line"></div><div id="scoreForm" class="score-form"><input id="playerName" maxlength="16" autocomplete="nickname" placeholder="YOUR NAME" aria-label="Leaderboard name" /><button id="saveScore">SAVE SCORE</button></div><div id="saveStatus" class="save-status" role="status" aria-live="polite"></div><section class="leaderboard" aria-label="Local leaderboard"><div class="panel-title">LOCAL LEADERBOARD</div><div id="endScores"></div></section><div class="end-actions"><button id="shareBtn" type="button">SHARE RUN</button><button id="againBtn">PLAY THE MEMORY AGAIN</button></div></div></div>
+    </section>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
