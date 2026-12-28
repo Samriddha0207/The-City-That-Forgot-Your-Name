@@ -4,6 +4,10 @@
 
 Teach a living city lies about who you are, then use its false memories to escape before it discovers your real identity.
 
+## Playable game link
+
+https://the-city-that-forgot-your-name.vercel.app/
+
 ## Short description
 
 **The City That Forgot Your Name** is a browser-based exploration puzzle set in a neon monsoon district. Every witness turns the player’s behavior into a city-wide belief. The player must deliberately create three false memories, exploit the changed district, and reach the central tower before the loop closes.

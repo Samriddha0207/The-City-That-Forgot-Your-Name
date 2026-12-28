@@ -1,19 +1,52 @@
 # The City That Forgot Your Name
 
-A dependency-free browser game prototype for the Astra 6.3 Game Builders Challenge.
+Play the game: [the-city-that-forgot-your-name.vercel.app](https://the-city-that-forgot-your-name.vercel.app/)
 
-## Play
+## What is it?
 
-Open `index.html` in a browser, or serve this folder with any static web server. Click **Enter the District**, then use **WASD** or the arrow keys. Visit the cyan witnesses to teach the city three memories, then enter the tower.
+You are an unknown person inside a city that turns observation into law. Witnesses watch how you move, then the city creates a memory about you. Use those false memories to open routes and reach the central tower.
+
+## How to play
+
+1. Click **Enter the District**.
+2. Move with **WASD** or the **arrow keys**.
+3. Find the cyan **WITNESS** markers.
+4. Let witnesses observe you to create city memories.
+5. Teach the city at least three memories.
+6. Reach the glowing tower before the 60-second loop ends.
+7. Replay with a different route or movement style to create a different identity.
+
+## Controls
+
+| Action | Control |
+|---|---|
+| Move | WASD / arrow keys |
+| Restart | R |
+| Mobile movement | On-screen arrow buttons |
+| Audio | Audio On/Off |
+| Accessibility | Reduce Motion / High Contrast |
+
+## Features
+
+- Reactive memory system
+- Neon monsoon city district
+- Multiple city profiles and endings
+- Daily challenge objective
+- Local leaderboard fallback
+- Ghost replay of your best run
+- Procedural audio feedback
+- Mobile touch controls
+- Reduced-motion and high-contrast modes
+- No installation required
 
 ## One-line pitch
 
 Teach a living city lies about who you are, then use its false memories to escape before it discovers your real identity.
 
-## Current vertical slice
+## Built with
 
-- Dense monsoon-lit city district rendered with Canvas.
-- Three adaptive city beliefs: color, route, and pace.
-- Five witnesses that permanently change state after observing the player.
-- 60-second loop, tower gate, win/lose screens, and replay button.
-- No external assets, packages, build step, or sign-in required.
+The game is a dependency-light HTML, CSS, and JavaScript Canvas project. The visuals, animation, audio, and game logic run in the browser. The optional leaderboard API is prepared for a Vercel/Postgres deployment, while the game remains playable with local storage when no database is connected.
+
+## Credits and asset note
+
+Created for the Astra 6.3 Game Builders Challenge with GPT-6.3 Astra assistance. The game uses original HTML, CSS, JavaScript, and procedural Canvas rendering. No external images, music, characters, or unlicensed third-party assets are included.
