@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; font-src 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self' https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; font-src 'self'" />
   <title>The City That Forgot Your Name</title>
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -37,6 +37,7 @@
       <div id="end" class="overlay hidden"><div class="card"><div id="endSigil" class="sigil">✦</div><p id="endEyebrow" class="eyebrow">MEMORY BREACHED</p><h2 id="endTitle">You are nobody now.</h2><p id="endCopy"></p><div id="scoreLine" class="score-line"></div><div id="scoreForm" class="score-form"><input id="playerName" maxlength="16" autocomplete="nickname" placeholder="YOUR NAME" aria-label="Leaderboard name" /><button id="saveScore">SAVE SCORE</button></div><div id="saveStatus" class="save-status" role="status" aria-live="polite"></div><section class="leaderboard" aria-label="Local leaderboard"><div class="panel-title">LOCAL LEADERBOARD</div><div id="endScores"></div></section><div class="end-actions"><button id="shareBtn" type="button">SHARE RUN</button><button id="againBtn">PLAY THE MEMORY AGAIN</button></div></div></div>
     </section>
   </main>
-  <script src="game.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="game3d.js"></script>
 </body>
 </html>

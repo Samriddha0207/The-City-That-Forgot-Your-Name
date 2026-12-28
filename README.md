@@ -4,7 +4,7 @@ Play the game: [the-city-that-forgot-your-name.vercel.app](https://the-city-that
 
 ## What is it?
 
-You are an unknown person inside a city that turns observation into law. Witnesses watch how you move, then the city creates a memory about you. Use those false memories to open routes and reach the central tower.
+You are an unknown person inside a neon 3D city that turns observation into law. Witnesses watch how you move, then the city creates a memory about you. Use those false memories to open routes and reach the central tower.
 
 ## How to play
 
@@ -28,12 +28,13 @@ You are an unknown person inside a city that turns observation into law. Witness
 
 ## Features
 
+- Walkable low-poly 3D city rendered with WebGL
+- Dynamic lighting, fog, emissive windows, and real-time shadows
 - Reactive memory system
 - Neon monsoon city district
 - Multiple city profiles and endings
 - Daily challenge objective
 - Local leaderboard fallback
-- Ghost replay of your best run
 - Procedural audio feedback
 - Mobile touch controls
 - Reduced-motion and high-contrast modes
@@ -45,8 +46,8 @@ Teach a living city lies about who you are, then use its false memories to escap
 
 ## Built with
 
-The game is a dependency-light HTML, CSS, and JavaScript Canvas project. The visuals, animation, audio, and game logic run in the browser. The optional leaderboard API is prepared for a Vercel/Postgres deployment, while the game remains playable with local storage when no database is connected.
+The game is an HTML, CSS, and JavaScript WebGL project using Three.js from jsDelivr. The visuals, lighting, animation, audio, and game logic run in the browser. The optional leaderboard API is prepared for a Vercel/Postgres deployment, while the game remains playable with local storage when no database is connected.
 
 ## Credits and asset note
 
-Created for the Astra 6.3 Game Builders Challenge with GPT-6.3 Astra assistance. The game uses original HTML, CSS, JavaScript, and procedural Canvas rendering. No external images, music, characters, or unlicensed third-party assets are included.
+Created for the Astra 6.3 Game Builders Challenge with GPT-6.3 Astra assistance. The game uses original HTML, CSS, JavaScript, procedural geometry, and procedural audio. No external images, music, characters, or unlicensed third-party assets are included.

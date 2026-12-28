@@ -29,7 +29,7 @@ Find the cyan witnesses, let them observe you, create three memories, then enter
 
 ## Credits and asset declaration
 
-Created by the participant with GPT-6.3 Astra assistance. The game uses original HTML, CSS, and JavaScript plus procedural Canvas rendering. It contains no external images, music, characters, code libraries, or other third-party assets.
+Created by the participant with GPT-6.3 Astra assistance. The game uses original HTML, CSS, and JavaScript plus procedural WebGL geometry and audio. It contains no external images, music, characters, or unlicensed third-party assets.
 
 ## Demo video plan — 45 seconds
 
