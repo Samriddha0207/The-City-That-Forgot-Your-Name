@@ -21,7 +21,10 @@ You are an unknown person inside a neon 3D city that turns observation into law.
 | Action | Control |
 |---|---|
 | Move | WASD / arrow keys |
+| Look around | Hold the right mouse button / pointer lock |
+| Select a witness | Left mouse click |
 | Restart | R |
+| Fullscreen | Full Screen button |
 | Mobile movement | On-screen arrow buttons |
 | Audio | Audio On/Off |
 | Accessibility | Reduce Motion / High Contrast |
@@ -29,6 +32,10 @@ You are an unknown person inside a neon 3D city that turns observation into law.
 ## Features
 
 - Walkable low-poly 3D city rendered with WebGL
+- Manhattan-inspired high-rise skyline with a visible sun and dynamic shadows
+- Humanoid player character with suit, visor, backpack, arms, and legs
+- Right-mouse camera look with left-click interaction
+- Fullscreen gameplay mode
 - Dynamic lighting, fog, emissive windows, and real-time shadows
 - Reactive memory system
 - Neon monsoon city district
