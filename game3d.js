@@ -220,7 +220,7 @@
   frame.addEventListener('pointerdown', e => { if (e.button === 2) { e.preventDefault(); pointerLooking = true; frame.requestPointerLock?.(); } });
   addEventListener('pointerup', e => { if (e.button === 2 && document.pointerLockElement !== frame) pointerLooking = false; });
   addEventListener('pointerlockchange', () => { pointerLooking = document.pointerLockElement === frame; });
-  addEventListener('mousemove', e => { if (!pointerLooking) return; cameraYaw += e.movementX * .0025; cameraPitch = Math.max(-.35, Math.min(1.1, cameraPitch - e.movementY * .0025)); });
+  addEventListener('mousemove', e => { if (!pointerLooking) return; cameraYaw += e.movementX * .0025; cameraPitch = Math.max(-.35, Math.min(1.1, cameraPitch + e.movementY * .0025)); });
   fullscreenToggle.onclick = async () => { try { if (!document.fullscreenElement) await frame.requestFullscreen(); else await document.exitFullscreen(); fullscreenToggle.textContent = document.fullscreenElement ? 'EXIT FULL SCREEN' : 'FULL SCREEN'; } catch { fullscreenToggle.textContent = 'FULL SCREEN UNAVAILABLE'; } };
   closeControls.onclick = () => toggleControls(false);
   document.querySelectorAll('[data-key]').forEach(btn => { const k = btn.dataset.key; btn.addEventListener('pointerdown', e => { e.preventDefault(); keys[k] = true; }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(type => btn.addEventListener(type, e => { e.preventDefault(); keys[k] = false; })); });
