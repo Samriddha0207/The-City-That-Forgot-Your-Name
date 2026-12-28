@@ -87,18 +87,42 @@
   const scoreKey = 'city-forgot-your-name-leaderboard-v1';
 
   function resize() { const w = frame.clientWidth, h = frame.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
-  function mat(color, emissive = '#000000', intensity = 0, roughness = .72, metalness = .15) { return new T.MeshStandardMaterial({ color, roughness, metalness, emissive, emissiveIntensity: intensity }); }
+  let grimeMap;
+  function makeGrimeMap() {
+    const canvas = document.createElement('canvas'); canvas.width = canvas.height = 128;
+    const ctx = canvas.getContext('2d'), image = ctx.createImageData(128, 128);
+    for (let i = 0; i < image.data.length; i += 4) { const n = 96 + Math.random() * 112; image.data[i] = image.data[i + 1] = image.data[i + 2] = n; image.data[i + 3] = 255; }
+    ctx.putImageData(image, 0, 0); const texture = new T.CanvasTexture(canvas); texture.wrapS = texture.wrapT = T.RepeatWrapping; texture.repeat.set(3, 3); return texture;
+  }
+  function mat(color, emissive = '#000000', intensity = 0, roughness = .72, metalness = .15) {
+    grimeMap ||= makeGrimeMap();
+    return new T.MeshStandardMaterial({ color, roughness, metalness, bumpMap: grimeMap, bumpScale: .045, emissive, emissiveIntensity: intensity });
+  }
   function addBox(x, y, z, w, h, d, material, cast = true) { const mesh = new T.Mesh(new T.BoxGeometry(w, h, d), material); mesh.position.set(x, y, z); mesh.castShadow = cast; mesh.receiveShadow = true; scene.add(mesh); return mesh; }
   function addWindows(b) {
-    const glowColors = ['#ffcf70', '#74e7df', '#ff6b9d'];
-    for (let y = 1.5; y < b.h - .5; y += 1.65) for (let x = b.x - b.w / 2 + 1.2; x < b.x + b.w / 2 - .5; x += 1.55) {
-      const color = glowColors[Math.abs(Math.floor(x * 7 + y * 9 + b.z)) % glowColors.length];
-      const win = new T.Mesh(new T.BoxGeometry(.42, .35, .045), new T.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 1.8, roughness: .3 }));
-      win.position.set(x, y, b.z - b.d / 2 - .025); scene.add(win);
-    }
-    for (let y = 2; y < b.h - .5; y += 2.1) {
-      const antenna = new T.Mesh(new T.CylinderGeometry(.035, .06, 1.8, 5), mat('#31545a', '#74e7df', .3)); antenna.position.set(b.x + b.w * .25, b.h + .9, b.z); scene.add(antenna);
-    }
+    const frameMat = mat('#343431', '#000000', 0, .88, .12), sillMat = mat('#666057', '#000000', 0, .8, .15);
+    const lit = ['#b78654', '#53717a', '#8d674b', '#39484b'];
+    const side = (count, span, axis, sign) => {
+      for (let row = 1; row < b.h - .4; row += 2.45) {
+        for (let i = 0; i < count; i++) {
+          const pos = -span / 2 + (i + .5) * span / count;
+          const on = (i * 13 + Math.floor(row * 3) + Math.round(b.x * 2 + b.z)) % 7 === 0;
+          const glassMat = new T.MeshStandardMaterial({ color: on ? lit[Math.abs(i + Math.round(b.z)) % lit.length] : '#12191c', emissive: on ? lit[Math.abs(i + Math.round(b.z)) % lit.length] : '#000000', emissiveIntensity: on ? .22 : 0, roughness: .22, metalness: .68 });
+          const win = new T.Mesh(new T.BoxGeometry(axis === 'z' ? .78 : .045, 1.05, axis === 'z' ? .045 : .78), glassMat);
+          win.position.set(axis === 'z' ? b.x + pos : b.x + sign * (b.w / 2 + .026), row, axis === 'z' ? b.z + sign * (b.d / 2 + .026) : b.z + pos); scene.add(win);
+          const sill = new T.Mesh(new T.BoxGeometry(axis === 'z' ? .95 : .11, .09, axis === 'z' ? .1 : .95), sillMat);
+          sill.position.set(win.position.x, row - .58, win.position.z); scene.add(sill);
+          if (axis === 'z') { const jamb = new T.Mesh(new T.BoxGeometry(.08, 1.2, .1), frameMat); jamb.position.set(win.position.x - .44, row, win.position.z); scene.add(jamb); }
+        }
+      }
+      for (let y = 2.3; y < b.h; y += 2.45) { const band = new T.Mesh(new T.BoxGeometry(axis === 'z' ? span : .11, .11, axis === 'z' ? .11 : span), sillMat); band.position.set(axis === 'z' ? b.x : b.x + sign * (b.w / 2 + .03), y, axis === 'z' ? b.z + sign * (b.d / 2 + .03) : b.z); scene.add(band); }
+    };
+    side(Math.max(2, Math.floor(b.w / 1.25)), b.w - .6, 'z', -1); side(Math.max(2, Math.floor(b.w / 1.25)), b.w - .6, 'z', 1);
+    side(Math.max(2, Math.floor(b.d / 1.25)), b.d - .6, 'x', -1); side(Math.max(2, Math.floor(b.d / 1.25)), b.d - .6, 'x', 1);
+    // Roof parapet and mechanical clutter break the toy-block silhouette.
+    addBox(b.x, b.h + .28, b.z, b.w + .18, .5, b.d + .18, frameMat, true);
+    for (let i = 0; i < 2; i++) { const unit = addBox(b.x - b.w * .2 + i * b.w * .38, b.h + .75, b.z, .8, .85, .75, mat('#343a3b', '#000000', 0, .86, .35)); unit.castShadow = true; }
+    if (b.h > 12) { const antenna = new T.Mesh(new T.CylinderGeometry(.04, .07, 2.4, 8), frameMat); antenna.position.set(b.x + b.w * .28, b.h + 1.6, b.z + b.d * .2); scene.add(antenna); }
   }
   function makeCity() {
     const ground = addBox(0, -.35, 0, world.w, .5, world.d, mat('#252b30', '#000000', 0, .32, .48), false);
@@ -111,7 +135,7 @@
     addBox(0, -.01, 0, .025, .025, world.d, mat('#74e7df', '#74e7df', .8), false);
     blocks.forEach(b => { addBox(b.x, b.h / 2, b.z, b.w, b.h, b.d, mat(b.c)); addWindows(b); });
     // Dense perimeter skyline: a low-poly Manhattan wall that gives the district scale.
-    skyline.forEach((b, i) => { const colors = ['#193640', '#223b4d', '#2e3e55', '#26394a']; b.c = colors[i % colors.length]; addBox(b.x, b.h / 2, b.z, b.w, b.h, b.d, mat(b.c)); addWindows(b); if (i % 3 === 0) addBox(b.x, b.h + 1.3, b.z, .08, 2.6, .08, mat('#d6ff65', '#d6ff65', 1.5), false); });
+    skyline.forEach((b, i) => { const colors = ['#454543', '#50504d', '#3c4142', '#59544b']; b.c = colors[i % colors.length]; addBox(b.x, b.h / 2, b.z, b.w, b.h, b.d, mat(b.c, '#000000', 0, .9, .08)); addWindows(b); if (i % 3 === 0) addBox(b.x, b.h + 1.3, b.z, .08, 2.6, .08, mat('#51504a', '#000000', 0, .85, .1), false); });
     const water = addBox(-25, .015, 15, 10, .03, 11, mat('#12384a', '#74e7df', .15), false); water.material.transparent = true; water.material.opacity = .82;
     const bridge = addBox(-25, .1, 15, 10, .12, 1.5, mat('#2e5d62'), false); bridge.rotation.y = .08;
     const towerMat = mat('#d6ff65', '#d6ff65', 1.3); addBox(tower.x, tower.h / 2, tower.z, tower.w, tower.h, tower.d, towerMat);
@@ -178,7 +202,7 @@
     playerGroup.position.set(player.x, player.y + (!reducedMotion && (strafe || forward) && player.grounded ? Math.sin(player.step * 8) * .045 : 0), player.z);
   }
   function frameUpdate(dt) { if (!started || won) return; elapsed += dt; move(dt); updateRain(dt); witnesses.forEach(w => { if (Math.hypot(player.x - w.x, player.z - w.z) < 2.7) observe(w); w.group.rotation.y += dt * (reducedMotion ? .4 : 1.6); w.group.position.y = 1.2 + (reducedMotion ? 0 : Math.sin(elapsed * 2 + w.phase) * .18); }); const unlocked = Object.values(facts).filter(Boolean).length >= 3; if (Math.hypot(player.x - tower.x, player.z - tower.z) < 4) { if (unlocked) finish(true); else say('The tower is sealed. Teach the city three memories.'); } if (elapsed >= 60) finish(false); clockEl.textContent = Math.max(0, 60 - elapsed).toFixed(1); }
-  function render() { const target = new T.Vector3(player.x, 1.35 + player.y * .35, player.z); const desired = new T.Vector3(player.x - Math.sin(cameraYaw) * cameraDistance, 2.7 + cameraPitch * 3 + cameraDistance * .28, player.z + Math.cos(cameraYaw) * cameraDistance); camera.position.lerp(desired, .08); camera.lookAt(target); renderer.render(scene, camera); }
+  function render() { const target = new T.Vector3(player.x, 1.35 + player.y * .35, player.z); const horizontal = cameraDistance * Math.cos(cameraPitch), vertical = cameraDistance * Math.sin(cameraPitch); const desired = new T.Vector3(player.x - Math.sin(cameraYaw) * horizontal, 1.6 + vertical, player.z + Math.cos(cameraYaw) * horizontal); camera.position.lerp(desired, .12); camera.lookAt(target); renderer.render(scene, camera); }
   function animate() { requestAnimationFrame(animate); const dt = Math.min(.04, clock.getDelta()); frameUpdate(dt); render(); }
 
   document.getElementById('startBtn').addEventListener('click', reset); document.getElementById('againBtn').addEventListener('click', reset);
@@ -196,7 +220,7 @@
   frame.addEventListener('pointerdown', e => { if (e.button === 2) { e.preventDefault(); pointerLooking = true; frame.requestPointerLock?.(); } });
   addEventListener('pointerup', e => { if (e.button === 2 && document.pointerLockElement !== frame) pointerLooking = false; });
   addEventListener('pointerlockchange', () => { pointerLooking = document.pointerLockElement === frame; });
-  addEventListener('mousemove', e => { if (!pointerLooking) return; cameraYaw -= e.movementX * .0025; cameraPitch = Math.max(-.15, Math.min(.9, cameraPitch - e.movementY * .0015)); });
+  addEventListener('mousemove', e => { if (!pointerLooking) return; cameraYaw += e.movementX * .0025; cameraPitch = Math.max(-.35, Math.min(1.1, cameraPitch - e.movementY * .0025)); });
   fullscreenToggle.onclick = async () => { try { if (!document.fullscreenElement) await frame.requestFullscreen(); else await document.exitFullscreen(); fullscreenToggle.textContent = document.fullscreenElement ? 'EXIT FULL SCREEN' : 'FULL SCREEN'; } catch { fullscreenToggle.textContent = 'FULL SCREEN UNAVAILABLE'; } };
   closeControls.onclick = () => toggleControls(false);
   document.querySelectorAll('[data-key]').forEach(btn => { const k = btn.dataset.key; btn.addEventListener('pointerdown', e => { e.preventDefault(); keys[k] = true; }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(type => btn.addEventListener(type, e => { e.preventDefault(); keys[k] = false; })); });
