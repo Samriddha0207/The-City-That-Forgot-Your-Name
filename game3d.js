@@ -52,9 +52,9 @@
   const raycaster = new T.Raycaster(), pointer = new T.Vector2();
   const clock = new T.Clock();
   const world = { w: 72, d: 56 };
-  const player = { x: -27, z: 21, r: .45, lastMove: 0, y: 0, vy: 0, grounded: true, step: 0 };
+  const player = { x: -27, z: 21, r: .45, lastMove: 0, y: 0, vy: 0, vx: 0, vz: 0, grounded: true, step: 0 };
   const keys = {};
-  let cameraYaw = 0, cameraPitch = .42, pointerLooking = false;
+  let cameraYaw = 0, cameraPitch = .42, cameraDistance = 10.5, pointerLooking = false;
   let started = false, won = false, elapsed = 0, reducedMotion = false, highContrast = false;
   let audioEnabled = true, audioCtx = null, currentScore = 0, scoreSaved = false;
   let facts = { color: null, route: null, pace: null, shadow: null };
@@ -155,7 +155,7 @@
   function scoreList() { try { const v = JSON.parse(localStorage.getItem('city-forgot-your-name-leaderboard-v1') || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } }
   function renderScores() { const list = scoreList().slice(0, 10); [startScores, endScores].forEach(el => { el.replaceChildren(); if (!list.length) { const e = document.createElement('div'); e.className = 'hint'; e.textContent = 'No memories recorded yet.'; el.append(e); } list.forEach((s, i) => { const r = document.createElement('div'); r.className = 'leader-row'; r.textContent = `${i + 1}. ${s.name} — ${s.score.toLocaleString()}`; el.append(r); }); }); }
   function finish(success) { won = true; const perfect = facts.color === 'red' && facts.route === 'east' && facts.pace === 'unstoppable'; const daily = dailyComplete(); currentScore = success ? Math.max(100, Math.round(6000 - elapsed * 55 + (perfect ? 1500 : 0) + (daily ? 600 : 0))) : 0; scoreLine.textContent = success ? `SCORE ${currentScore.toLocaleString()} · TIME ${Math.ceil(elapsed)}s${daily ? ' · DAILY COMPLETE' : ''}` : 'No score recorded'; playerName.value = ''; playerName.disabled = !success; saveScore.disabled = !success; scoreSaved = false; endTitle.textContent = success ? (daily ? 'The city recognized the lie.' : perfect ? 'The perfect lie.' : 'You are nobody now.') : 'The city remembers everything.'; endCopy.textContent = success ? `You reached the tower in ${Math.ceil(elapsed)} seconds. CITY PROFILE: ${Object.entries(facts).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join(' · ')}.` : 'The loop closed before you reached the tower. Try a different profile next time.'; end.classList.remove('hidden'); end.style.display = 'grid'; end.setAttribute('aria-hidden', 'false'); if (success) requestAnimationFrame(() => playerName.focus()); playTone(success ? 660 : 140, .2); }
-  function reset() { player.x = -27; player.z = 21; player.y = 0; player.vy = 0; player.grounded = true; player.lastMove = 0; elapsed = 0; won = false; facts = { color: null, route: null, pace: null, shadow: null }; playerGroup.position.set(player.x, 0, player.z); updateFacts(); start.classList.add('hidden'); start.style.display = 'none'; start.setAttribute('aria-hidden', 'true'); end.classList.add('hidden'); end.style.display = 'none'; end.setAttribute('aria-hidden', 'true'); dailyEl.textContent = `DAILY // ${dailyMode}`; say(`Daily objective: ${dailyMode}. Find a cyan witness.`); startAudio(); started = true; }
+  function reset() { player.x = -27; player.z = 21; player.y = 0; player.vx = 0; player.vz = 0; player.vy = 0; player.grounded = true; player.lastMove = 0; elapsed = 0; won = false; facts = { color: null, route: null, pace: null, shadow: null }; playerGroup.position.set(player.x, 0, player.z); updateFacts(); start.classList.add('hidden'); start.style.display = 'none'; start.setAttribute('aria-hidden', 'true'); end.classList.add('hidden'); end.style.display = 'none'; end.setAttribute('aria-hidden', 'true'); dailyEl.textContent = `DAILY // ${dailyMode}`; say(`Daily objective: ${dailyMode}. Find a cyan witness.`); startAudio(); started = true; }
   function move(dt) {
     const strafe = (keys.d || keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.a || keys.KeyA || keys.ArrowLeft ? 1 : 0);
     const forward = (keys.w || keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.s || keys.KeyS || keys.ArrowDown ? 1 : 0);
@@ -165,16 +165,20 @@
       player.lastMove = elapsed; const n = Math.hypot(strafe, forward), sx = strafe / n, fz = forward / n;
       const dx = Math.sin(cameraYaw) * fz + Math.cos(cameraYaw) * sx, dz = -Math.cos(cameraYaw) * fz + Math.sin(cameraYaw) * sx;
       const sprint = keys.ShiftLeft || keys.ShiftRight; const speed = (facts.pace === 'slow' ? 2.8 : facts.pace === 'unstoppable' ? 6.2 : 4.5) * (sprint ? 1.7 : 1);
-      const nx = player.x + dx * speed * dt, nz = player.z + dz * speed * dt;
-      // Resolve axes separately so the player slides along solid walls instead of sticking on corners.
-      if (Math.abs(nx) < 34 && !collision(nx, player.z)) player.x = nx;
-      if (Math.abs(nz) < 26 && !collision(player.x, nz)) player.z = nz;
-      player.step += dt * speed; playerGroup.rotation.y = Math.atan2(dx, dz);
+      const accel = player.grounded ? 26 : 12, targetX = dx * speed, targetZ = dz * speed;
+      player.vx += (targetX - player.vx) * Math.min(1, accel * dt); player.vz += (targetZ - player.vz) * Math.min(1, accel * dt);
+      player.step += dt * Math.hypot(player.vx, player.vz); playerGroup.rotation.y = Math.atan2(dx, dz);
+    } else {
+      const drag = Math.exp(-(player.grounded ? 13 : 1.5) * dt); player.vx *= drag; player.vz *= drag;
     }
+    const nx = player.x + player.vx * dt, nz = player.z + player.vz * dt;
+    // Resolve axes separately so the player slides along solid walls instead of sticking on corners.
+    if (Math.abs(nx) < 34 && !collision(nx, player.z)) player.x = nx; else player.vx = 0;
+    if (Math.abs(nz) < 26 && !collision(player.x, nz)) player.z = nz; else player.vz = 0;
     playerGroup.position.set(player.x, player.y + (!reducedMotion && (strafe || forward) && player.grounded ? Math.sin(player.step * 8) * .045 : 0), player.z);
   }
   function frameUpdate(dt) { if (!started || won) return; elapsed += dt; move(dt); updateRain(dt); witnesses.forEach(w => { if (Math.hypot(player.x - w.x, player.z - w.z) < 2.7) observe(w); w.group.rotation.y += dt * (reducedMotion ? .4 : 1.6); w.group.position.y = 1.2 + (reducedMotion ? 0 : Math.sin(elapsed * 2 + w.phase) * .18); }); const unlocked = Object.values(facts).filter(Boolean).length >= 3; if (Math.hypot(player.x - tower.x, player.z - tower.z) < 4) { if (unlocked) finish(true); else say('The tower is sealed. Teach the city three memories.'); } if (elapsed >= 60) finish(false); clockEl.textContent = Math.max(0, 60 - elapsed).toFixed(1); }
-  function render() { const target = new T.Vector3(player.x, 1.35, player.z); const desired = new T.Vector3(player.x - Math.sin(cameraYaw) * 10.5, 7.5 + cameraPitch * 3, player.z + Math.cos(cameraYaw) * 10.5); camera.position.lerp(desired, .08); camera.lookAt(target); renderer.render(scene, camera); }
+  function render() { const target = new T.Vector3(player.x, 1.35 + player.y * .35, player.z); const desired = new T.Vector3(player.x - Math.sin(cameraYaw) * cameraDistance, 2.7 + cameraPitch * 3 + cameraDistance * .28, player.z + Math.cos(cameraYaw) * cameraDistance); camera.position.lerp(desired, .08); camera.lookAt(target); renderer.render(scene, camera); }
   function animate() { requestAnimationFrame(animate); const dt = Math.min(.04, clock.getDelta()); frameUpdate(dt); render(); }
 
   document.getElementById('startBtn').addEventListener('click', reset); document.getElementById('againBtn').addEventListener('click', reset);
@@ -187,6 +191,7 @@
   addEventListener('keydown', e => { if (e.key === 'Tab') { e.preventDefault(); toggleControls(); return; } if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault(); const key = e.key.toLowerCase(); keys[key] = true; keys[e.code] = true; if (key === 'r') reset(); });
   addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; keys[e.code] = false; }); addEventListener('blur', () => Object.keys(keys).forEach(k => keys[k] = false)); addEventListener('resize', resize);
   frame.addEventListener('contextmenu', e => e.preventDefault());
+  frame.addEventListener('wheel', e => { e.preventDefault(); cameraDistance = Math.max(4.5, Math.min(18, cameraDistance + e.deltaY * .012)); }, { passive: false });
   frame.addEventListener('pointerdown', e => { if (e.button !== 0 || !started) return; const rect = renderer.domElement.getBoundingClientRect(); pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1; pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1; raycaster.setFromCamera(pointer, camera); const hit = raycaster.intersectObjects(witnesses.map(w => w.group), true)[0]; if (hit) { const witness = witnesses.find(w => w.group === hit.object || w.group.getObjectById(hit.object.id)); if (witness) observe(witness); } });
   frame.addEventListener('pointerdown', e => { if (e.button === 2) { e.preventDefault(); pointerLooking = true; frame.requestPointerLock?.(); } });
   addEventListener('pointerup', e => { if (e.button === 2 && document.pointerLockElement !== frame) pointerLooking = false; });
