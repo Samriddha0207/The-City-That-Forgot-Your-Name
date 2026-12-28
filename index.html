@@ -29,12 +29,12 @@
           <p class="eyebrow">A PLAYABLE MEMORY</p>
           <h2>What if a city could learn who you are?</h2>
           <p>Every witness turns your behavior into a law of the world. Teach the city false memories, then cross the district and enter the tower.</p>
-          <button id="startBtn">ENTER THE DISTRICT</button>
+          <button id="startBtn" type="button">ENTER THE DISTRICT</button>
           <small>WASD / arrows to move · Find a cyan WITNESS · R to restart</small>
           <section class="leaderboard" aria-label="Local leaderboard"><div class="panel-title">LOCAL LEADERBOARD</div><div id="startScores"></div></section>
         </div>
       </div>
-      <div id="end" class="overlay hidden"><div class="card"><div id="endSigil" class="sigil">✦</div><p id="endEyebrow" class="eyebrow">MEMORY BREACHED</p><h2 id="endTitle">You are nobody now.</h2><p id="endCopy"></p><div id="scoreLine" class="score-line"></div><div id="scoreForm" class="score-form"><input id="playerName" maxlength="16" autocomplete="nickname" placeholder="YOUR NAME" aria-label="Leaderboard name" /><button id="saveScore">SAVE SCORE</button></div><div id="saveStatus" class="save-status" role="status" aria-live="polite"></div><section class="leaderboard" aria-label="Local leaderboard"><div class="panel-title">LOCAL LEADERBOARD</div><div id="endScores"></div></section><div class="end-actions"><button id="shareBtn" type="button">SHARE RUN</button><button id="againBtn">PLAY THE MEMORY AGAIN</button></div></div></div>
+      <div id="end" class="overlay hidden"><div class="card"><div id="endSigil" class="sigil">✦</div><p id="endEyebrow" class="eyebrow">MEMORY BREACHED</p><h2 id="endTitle">You are nobody now.</h2><p id="endCopy"></p><div id="scoreLine" class="score-line"></div><div id="scoreForm" class="score-form"><input id="playerName" type="text" maxlength="16" autocomplete="nickname" placeholder="YOUR NAME" aria-label="Leaderboard name" /><button id="saveScore" type="button">SAVE SCORE</button></div><div id="saveStatus" class="save-status" role="status" aria-live="polite"></div><section class="leaderboard" aria-label="Local leaderboard"><div class="panel-title">LOCAL LEADERBOARD</div><div id="endScores"></div></section><div class="end-actions"><button id="shareBtn" type="button">SHARE RUN</button><button id="againBtn" type="button">PLAY THE MEMORY AGAIN</button></div></div></div>
     </section>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
